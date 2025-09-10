@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nosso Cantinho</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <link rel="preload" href="https://files.catbox.moe/yyudpe.mp3" as="audio">
+  <style>
+    body {
+      position: relative;
+      overflow-x: hidden;
+      background: linear-gradient(to bottom, #000 0%, #200000 50%, #300000 100%);
+      color: white;
+      transition: background 0.3s, color 0.3s;
+      min-height: 100vh;
+    }
+    body.light-mode {
+      background: linear-gradient(to bottom, #fff 0%, #ffe4e1 50%, #f4c4c4 100%);
+      color: #333;
+    }
+    body.light-mode .text-white { color: #333 !important; }
+    body.light-mode .text-gray-100 { color: #444 !important; }
+    body.light-mode .text-red-600 { color: #e02424 !important; }
+    body.light-mode .bg-transparent { background: transparent; }
+    body.light-mode .photo { background: transparent; }
+    body.light-mode input, body.light-mode textarea { background-color: rgba(0, 0, 0, 0.1); color: #333; }
+    body.light-mode .login-container { background: linear-gradient(to bottom, #fff 0%, #ffe4e1 50%, #f4c4c4 100%); }
+    body.light-mode .content-container { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+    body.light-mode .music-button { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); }
+    @keyframes pulse {
+      0% { transform: scale(1); color: white; }
+      50% { transform: scale(1.05); color: #e02424; }
+      100% { transform: scale(1); color: white; }
+    }
+    body.light-mode .pulse-animation {
+      animation: pulse 2s ease-in-out infinite;
+      color: #333;
+    }
+    body.light-mode .pulse-animation span { color: #e02424; }
+    .cursive-font {
+      font-family: 'Dancing Script', cursive;
+      font-weight: 700;
+    }
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      color: #e02424;
+      opacity: 0.7;
+      animation: fall linear infinite;
+      pointer-events: none;
+      z-index: -1;
+    }
+    body.light-mode .heart {
+      color: #ff9999;
+      opacity: 0.5;
+    }
+    @keyframes fall {
+      0% {
+        transform: translateY(-100vh);
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+    .content-container {
+      position: relative;
+      z-index: 10;
+      display: none;
+      background: transparent;
+    }
+    .photo {
+      background: transparent;
+    }
+    .carousel-container {
+      width: 320px;
+      height: 240px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    @media (max-width: 480px) {
+      .carousel-container {
+        width: 100%;
+        height: auto;
+      }
+      .carousel-slide {
+        width: 100%;
+        height: auto;
+      }
+      .carousel-slide img {
+        width: 100%;
+        height: auto;
+      }
+    }
+    .carousel {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s ease-in-out;
+    }
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 320px;
+      height: 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+    }
+    .carousel-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(224, 36, 36, 0.5);
+      cursor: pointer;
+    }
+    body.light-mode .carousel-slide img {
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .indicator {
+      width: 10px;
+      height: 10px;
+      background-color: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      margin: 0 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    body.light-mode .indicator {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+    .indicator.active {
+      background-color: #e02424;
+    }
+    .login-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #000 0%, #200000 50%, #300000 100%);
+      color: white;
+      z-index: 10;
+    }
+    .login-container input {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+      border: 1px solid #e02424;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      width: 200px;
+    }
+    .login-container button {
+      background-color: #e02424;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .login-container button:hover {
+      background-color: #c01f1f;
+    }
+    .login-container p {
+      color: #ff6666;
+      margin-top: 10px;
+      display: none;
+    }
+    .music-button {
+      background-color: #e02424;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.25rem;
+    }
+    .music-button:hover {
+      background-color: #c01f1f;
+    }
+    #music-player {
+      display: none;
+      margin-top: 10px;
+      width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.9);
+    }
+    .modal-content {
+      margin: auto;
+      display: block;
+      width: 80%;
+      max-width: 700px;
+    }
+    .close {
+      position: absolute;
+      top: 15px;
+      right: 35px;
+      color: #f1f1f1;
+      font-size: 40px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .close:hover,
+    .close:focus {
+      color: #bbb;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    #messages-section {
+      margin-top: 20px;
+    }
+    #messages-list {
+      list-style-type: none;
+      padding: 0;
+    }
+    #messages-list li {
+      background: rgba(255,255,255,0.1);
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    body.light-mode #messages-list li {
+      background: rgba(0,0,0,0.05);
+    }
+    #messages-list li.resolved {
+      background: rgba(0, 128, 0, 0.2);
+      text-decoration: line-through;
+    }
+    body.light-mode #messages-list li.resolved {
+      background: rgba(0, 128, 0, 0.1);
+    }
+    .resolve-button, .delete-button, .suggestion-button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background-color 0.3s;
+      margin-left: 8px;
+    }
+    .resolve-button {
+      background-color: #28a745;
+      color: white;
+    }
+    .resolve-button:hover {
+      background-color: #218838;
+    }
+    .delete-button {
+      background-color: #dc3545;
+      color: white;
+    }
+    .delete-button:hover {
+      background-color: #c82333;
+    }
+    .suggestion-button {
+      background-color: #007bff;
+      color: white;
+    }
+    .suggestion-button:hover {
+      background-color: #0056b3;
+    }
+    .suggestion-textarea {
+      width: 100%;
+      margin-top: 8px;
+      padding: 5px;
+      border: 1px solid #e02424;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.1);
+      color: white;
+      resize: vertical;
+      display: none;
+      transition: opacity 0.3s ease-in-out;
+      opacity: 0;
+    }
+    .suggestion-textarea.visible {
+      display: block;
+      opacity: 1;
+    }
+    .suggestion-text {
+      margin-top: 8px;
+      font-style: italic;
+      color: #d1d1d1;
+      width: 100%;
+      word-wrap: break-word;
+      padding: 5px;
+      border-left: 2px solid #e02424;
+    }
+    body.light-mode .suggestion-text {
+      color: #4a4a4a;
+      border-left: 2px solid #c01f1f;
+    }
+    body.light-mode .suggestion-textarea {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: #333;
+    }
+    .button-container {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    #gallery-section {
+      margin-top: 20px;
+    }
+    .album-button {
+      background-color: #e02424;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.25rem;
+    }
+    .album-button:hover {
+      background-color: #c01f1f;
+    }
+    #gallery-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #000 0%, #200000 50%, #300000 100%);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    body.light-mode #gallery-modal {
+      background: linear-gradient(to bottom, #fff 0%, #ffe4e1 50%, #f4c4c4 100%);
+    }
+    #gallery-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    #gallery-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      padding: 0;
+    }
+    @media (min-width: 640px) {
+      #gallery-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .gallery-item {
+      position: relative;
+      width: 100%;
+      padding-top: 75%;
+      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(224, 36, 36, 0.5);
+      transition: opacity 0.3s ease-in-out;
+      opacity: 0;
+    }
+    .gallery-item.loaded {
+      opacity: 1;
+    }
+    body.light-mode .gallery-item {
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+    .gallery-item img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .gallery-item .delete-photo {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background-color: rgba(220, 53, 69, 0.8);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .gallery-item:hover .delete-photo {
+      opacity: 1;
+    }
+    @media (max-width: 640px) {
+      .gallery-item .delete-photo {
+        opacity: 1;
+      }
+    }
+    #photo-input {
+      margin-top: 10px;
+      width: 100%;
+      max-width: 320px;
+    }
+    #theme-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: white;
+      z-index: 1000;
+    }
+    body.light-mode #theme-toggle {
+      color: #333;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+  <button id="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+  <div class="login-container" id="login-container">
+    <h1 class="text-2xl font-bold text-white mb-4">Nosso Cantinho <i class="fas fa-heart"></i></h1>
+    <input type="password" id="password-input" placeholder="Digite a senha" aria-label="Senha">
+    <button onclick="checkPassword()">Entrar</button>
+    <p id="error-message">Senha incorreta, tente novamente!</p>
+  </div>
+  <div class="max-w-2xl w-full bg-transparent rounded-lg shadow-lg p-6 text-center content-container" id="main-content">
+    <h1 class="text-3xl font-bold text-white mb-2">Nosso Cantinho <i class="fas fa-heart"></i></h1>
+    <p class="text-2xl text-red-600 cursive-font mb-6">
+      <span>Herick</span>
+      <span class="mx-2">&</span>
+      <span>Maria Eduarda</span>
+    </p>
+    <div class="mb-8 photo">
+      <img src="https://i.imgur.com/By6CAPs.jpeg" alt="Herick e Maria Eduarda juntos" class="w-80 h-60 max-w-full object-contain rounded-lg mx-auto" loading="lazy" onclick="openModal(this.src)">
+      <button class="music-button mt-4" onclick="toggleMusic()">Tocar 'Inesperado' <i class="fas fa-music"></i></button>
+      <audio id="music-player" preload="auto" controls>
+        <source src="https://files.catbox.moe/yyudpe.mp3" type="audio/mpeg">
+        Seu navegador não suporta o elemento de áudio.
+      </audio>
+    </div>
+    <div class="mb-8">
+      <h2 class="text-xl font-semibold text-gray-100">Nosso tempo juntos</h2>
+      <p id="time-counter" class="text-2xl font-bold text-white pulse-animation">Calculando...</p>
+      <p class="text-base text-gray-100 mt-2">Desde 29 de novembro de 2024</p>
+      <p class="text-3xl text-red-600 cursive-font mt-4">Nossas Memórias</p>
+    </div>
+    <div class="mb-8">
+      <div class="carousel-container">
+        <div class="carousel" id="carousel">
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/TjlQV75.jpeg" alt="Primeiro encontro" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/Ka8zOfV.jpeg" alt="Passeio na praia" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/OZgIBft.jpeg" alt="Jantar romântico" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/TOl6DxT.jpeg" alt="Viagem especial" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/BPfVaLV.jpeg" alt="Momento no parque" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/uUCMer7.jpeg" alt="Aniversário juntos" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/ohCIGnk.jpeg" alt="Pôr do sol" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/240dVSn.jpeg" alt="Momento especial 8" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/Ceq5XNl.jpeg" alt="Momento especial 9" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+          <div class="carousel-slide">
+            <img src="https://i.imgur.com/PR6FHio.jpeg" alt="Momento especial 10" class="photo" loading="lazy" onclick="openModal(this.src)">
+          </div>
+        </div>
+      </div>
+      <div class="carousel-indicators" id="carousel-indicators"></div>
+    </div>
+    <div id="gallery-section" class="mb-8">
+      <h2 class="text-xl font-semibold text-gray-100 cursive-font">Colecionando Momentos <i class="fas fa-camera"></i></h2>
+      <button onclick="openGallery()" class="album-button mt-2">Abrir Álbum</button>
+    </div>
+    <div id="gallery-modal">
+      <div id="gallery-content">
+        <button onclick="closeGallery()" class="music-button mb-4">Fechar Álbum</button>
+        <input type="file" id="photo-input" accept="image/*" class="mt-2">
+        <button onclick="addPhoto()" class="music-button mt-2">Adicionar Foto</button>
+        <div id="gallery-list" class="mt-4"></div>
+      </div>
+    </div>
+    <p class="text-2xl text-red-600 cursive-font mb-4">Obrigado por ter escolhido esse amor <i class="fas fa-heart"></i>, tenhamos paciência e maturidade para resolver nossos problemas juntos, que papai do céu coloque o nosso relacionamento nos planos dele e nos guarde hoje e sempre.</p>
+    <blockquote class="text-lg text-gray-100 italic cursive-font">
+      O amor é paciente, o amor é bondoso. Não inveja, não se vangloria, não se orgulha. Não maltrata, não procura seus interesses, não se ira facilmente, não guarda rancor.<br>
+      O amor não se alegra com a injustiça, mas se alegra com a verdade. Tudo sofre, tudo crê, tudo espera, tudo suporta.<br>
+      1 Coríntios 13:4-7
+    </blockquote>
+    <div id="messages-section" class="mb-8">
+      <h2 class="text-xl font-semibold text-gray-100">Deixe um problema aqui para resolvermos juntos <i class="fas fa-comment"></i></h2>
+      <textarea id="message-input" placeholder="Escreva seu problema aqui..." class="w-full p-2 border border-red-600 rounded bg-transparent text-white"></textarea>
+      <button onclick="addMessage()" class="music-button mt-2">Enviar</button>
+      <ul id="messages-list" class="text-white"></ul>
+    </div>
+  </div>
+  <div id="myModal" class="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="img01">
+  </div>
+  <script>
+    const hashedPassword = "7ef77a12738717508e27a080ebde2b246ae942b3c049e3d8319ad5d0e6bf6385";
+    function checkPassword() {
+      const input = document.getElementById("password-input").value;
+      const inputHash = CryptoJS.SHA256(input).toString(CryptoJS.enc.Hex);
+      const errorMessage = document.getElementById("error-message");
+      const loginContainer = document.getElementById("login-container");
+      const mainContent = document.getElementById("main-content");
+      if (inputHash === hashedPassword) {
+        loginContainer.style.display = "none";
+        mainContent.style.display = "block";
+        startHeartAnimation();
+        updateCounter();
+        setInterval(updateCounter, 1000);
+        initCarousel();
+        loadMessages();
+        if (new URLSearchParams(window.location.search).get('visitor') === '1') {
+          document.querySelectorAll('.photo img, .gallery-item img').forEach(img => img.style.filter = 'blur(5px)');
+          document.getElementById('photo-input').style.display = 'none';
+          document.querySelectorAll('.delete-photo').forEach(btn => btn.style.display = 'none');
+          document.querySelector('.album-button').textContent = 'Ver Álbum (Visitante)';
+        }
+      } else {
+        errorMessage.style.display = "block";
+        document.getElementById("password-input").value = "";
+      }
+    }
+    document.getElementById("password-input").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        checkPassword();
+      }
+    });
+    const startDate = new Date('2024-11-29T00:00:00');
+    function updateCounter() {
+      const now = new Date();
+      let years = now.getFullYear() - startDate.getFullYear();
+      let months = now.getMonth() - startDate.getMonth();
+      let days = now.getDate() - startDate.getDate();
+      let hours = now.getHours() - startDate.getHours();
+      let minutes = now.getMinutes() - startDate.getMinutes();
+      let seconds = now.getSeconds() - startDate.getSeconds();
+      if (seconds < 0) {
+        seconds += 60;
+        minutes--;
+      }
+      if (minutes < 0) {
+        minutes += 60;
+        hours--;
+      }
+      if (hours < 0) {
+        hours += 24;
+        days--;
+      }
+      if (days < 0) {
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        months--;
+      }
+      if (months < 0) {
+        months += 12;
+        years--;
+      }
+      let timeString = "Compartilhando momentos há ";
+      timeString += `${years} ano${years !== 1 ? 's' : ''}, `;
+      timeString += `${months} mes${months !== 1 ? 'es' : ''}, `;
+      timeString += `${days} dia${days !== 1 ? 's' : ''}, `;
+      timeString += `${hours} hora${hours !== 1 ? 's' : ''}, `;
+      timeString += `${minutes} minuto${minutes !== 1 ? 's' : ''} e `;
+      timeString += `${seconds} segundo${seconds !== 1 ? 's' : ''} <i class=\"fas fa-fire\"></i>`;
+      document.getElementById('time-counter').innerHTML = timeString;
+      requestAnimationFrame(updateCounter);
+    }
+    function createHeart() {
+      if (document.querySelectorAll('.heart').length >= 20) return;
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.innerHTML = '<i class="fas fa-heart"></i>';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = Math.random() * 5 + 5 + 's';
+      if (document.body.classList.contains('light-mode')) {
+        heart.style.animationDuration = Math.random() * 7 + 7 + 's';
+      }
+      document.body.appendChild(heart);
+      setTimeout(() => {
+        heart.remove();
+      }, 10000);
+    }
+    function startHeartAnimation() {
+      setInterval(createHeart, 300);
+    }
+    let currentSlide = 0;
+    const carousel = document.getElementById('carousel');
+    const slides = document.querySelectorAll('.carousel-slide');
+    const slidesCount = slides.length;
+    const indicatorsContainer = document.getElementById('carousel-indicators');
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let slideInterval = null;
+    function startCarousel() {
+      if (!slideInterval) {
+        slideInterval = setInterval(nextSlide, 5000);
+      }
+    }
+    function pauseCarousel() {
+      if (slideInterval) {
+        clearInterval(slideInterval);
+        slideInterval = null;
+      }
+    }
+    function initCarousel() {
+      for (let i = 0; i < slidesCount; i++) {
+        const indicator = document.createElement('div');
+        indicator.classList.add('indicator');
+        if (i === 0) indicator.classList.add('active');
+        indicator.addEventListener('click', () => goToSlide(i));
+        indicatorsContainer.appendChild(indicator);
+      }
+      updateCarousel();
+      startCarousel();
+      carousel.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      });
+      carousel.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+      });
+      slides.forEach(slide => {
+        const img = slide.querySelector('img');
+        img.addEventListener('mousedown', pauseCarousel);
+        img.addEventListener('mouseup', startCarousel);
+        img.addEventListener('mouseleave', startCarousel);
+        img.addEventListener('touchstart', pauseCarousel);
+        img.addEventListener('touchend', startCarousel);
+        img.addEventListener('touchcancel', startCarousel);
+      });
+    }
+    function updateCarousel() {
+      carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+      document.querySelectorAll('.indicator').forEach((indicator, index) => {
+        indicator.classList.toggle('active', index === currentSlide);
+      });
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === currentSlide);
+      });
+    }
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % slidesCount;
+      updateCarousel();
+    }
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + slidesCount) % slidesCount;
+      updateCarousel();
+    }
+    function goToSlide(index) {
+      currentSlide = index;
+      updateCarousel();
+    }
+    function handleSwipe() {
+      const swipeDistance = touchStartX - touchEndX;
+      const minSwipeDistance = 50;
+      if (swipeDistance > minSwipeDistance) {
+        nextSlide();
+      } else if (swipeDistance < -minSwipeDistance) {
+        prevSlide();
+      }
+    }
+    function toggleMusic() {
+      const musicPlayer = document.getElementById('music-player');
+      const musicButton = document.querySelector('.music-button');
+      musicPlayer.style.display = 'block';
+      if (musicPlayer.paused) {
+        musicPlayer.play().then(() => {
+          musicButton.innerHTML = "Pausar 'Inesperado' <i class=\"fas fa-music\"></i>";
+        }).catch((error) => {
+          console.error("Erro ao reproduzir a música:", error);
+          alert("Não foi possível reproduzir a música. Verifique se o arquivo está acessível ou tente novamente.");
+        });
+      } else {
+        musicPlayer.pause();
+        musicButton.innerHTML = "Tocar 'Inesperado' <i class=\"fas fa-music\"></i>";
+      }
+    }
+    function openModal(src) {
+      const modal = document.getElementById("myModal");
+      const modalImg = document.getElementById("img01");
+      modal.style.display = "block";
+      modalImg.src = src;
+    }
+    function closeModal() {
+      document.getElementById("myModal").style.display = "none";
+    }
+    function addMessage() {
+      const input = document.getElementById('message-input').value;
+      if (!input) return;
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      messages.push({ text: input, resolved: false, resolvedDate: null, suggestion: '' });
+      localStorage.setItem('messages', JSON.stringify(messages));
+      loadMessages();
+      document.getElementById('message-input').value = '';
+    }
+    function markResolved(index) {
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      if (index >= 0 && index < messages.length) {
+        messages[index].resolved = !messages[index].resolved;
+        messages[index].resolvedDate = messages[index].resolved ? new Date().toISOString() : null;
+        localStorage.setItem('messages', JSON.stringify(messages));
+        loadMessages();
+      }
+    }
+    function deleteMessage(index) {
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      if (index >= 0 && index < messages.length) {
+        messages.splice(index, 1);
+        localStorage.setItem('messages', JSON.stringify(messages));
+        loadMessages();
+      }
+    }
+    function toggleSuggestionInput(index) {
+      const textarea = document.getElementById(`suggestion-input-${index}`);
+      const button = document.getElementById(`suggestion-button-${index}`);
+      if (textarea.classList.contains('visible')) {
+        saveSuggestion(index);
+        textarea.classList.remove('visible');
+        button.textContent = messages[index].suggestion ? 'Editar Sugestão' : 'Adicionar Sugestão';
+      } else {
+        textarea.classList.add('visible');
+        button.textContent = 'Salvar Sugestão';
+      }
+    }
+    function saveSuggestion(index) {
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      if (index >= 0 && index < messages.length) {
+        const textarea = document.getElementById(`suggestion-input-${index}`);
+        messages[index].suggestion = textarea.value;
+        localStorage.setItem('messages', JSON.stringify(messages));
+        loadMessages();
+      }
+    }
+    function loadMessages() {
+      let messages = JSON.parse(localStorage.getItem('messages')) || [];
+      const now = new Date();
+      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+      messages = messages.filter(msg => {
+        if (msg.resolved && msg.resolvedDate) {
+          const resolvedTime = new Date(msg.resolvedDate).getTime();
+          return now.getTime() - resolvedTime < thirtyDaysInMs;
+        }
+        return true;
+      });
+      localStorage.setItem('messages', JSON.stringify(messages));
+      const list = document.getElementById('messages-list');
+      list.innerHTML = '';
+      messages.forEach((msg, index) => {
+        const li = document.createElement('li');
+        if (msg.resolved) {
+          li.classList.add('resolved');
+        }
+        const textSpan = document.createElement('span');
+        textSpan.textContent = msg.text;
+        li.appendChild(textSpan);
+        if (msg.suggestion) {
+          const suggestionSpan = document.createElement('div');
+          suggestionSpan.classList.add('suggestion-text');
+          suggestionSpan.textContent = `Sugestão: ${msg.suggestion}`;
+          li.appendChild(suggestionSpan);
+        }
+        const suggestionTextarea = document.createElement('textarea');
+        suggestionTextarea.id = `suggestion-input-${index}`;
+        suggestionTextarea.classList.add('suggestion-textarea');
+        suggestionTextarea.placeholder = 'Escreva uma sugestão para resolver...';
+        suggestionTextarea.value = msg.suggestion || '';
+        li.appendChild(suggestionTextarea);
+        const buttonContainer = document.createElement('div');
+        buttonContainer.classList.add('button-container');
+        const resolveButton = document.createElement('button');
+        resolveButton.classList.add('resolve-button');
+        resolveButton.textContent = msg.resolved ? 'Desmarcar Resolvido' : 'Marcar como Resolvido';
+        resolveButton.onclick = () => markResolved(index);
+        buttonContainer.appendChild(resolveButton);
+        const deleteButton = document.createElement('button');
+        deleteButton.classList.add('delete-button');
+        deleteButton.textContent = 'Apagar';
+        deleteButton.onclick = () => deleteMessage(index);
+        buttonContainer.appendChild(deleteButton);
+        const suggestionButton = document.createElement('button');
+        suggestionButton.id = `suggestion-button-${index}`;
+        suggestionButton.classList.add('suggestion-button');
+        suggestionButton.textContent = msg.suggestion ? 'Editar Sugestão' : 'Adicionar Sugestão';
+        suggestionButton.onclick = () => toggleSuggestionInput(index);
+        buttonContainer.appendChild(suggestionButton);
+        li.appendChild(buttonContainer);
+        list.appendChild(li);
+      });
+    }
+    function openGallery() {
+      const galleryModal = document.getElementById('gallery-modal');
+      galleryModal.style.display = 'block';
+      loadPhotos();
+    }
+    function closeGallery() {
+      const galleryModal = document.getElementById('gallery-modal');
+      galleryModal.style.display = 'none';
+    }
+    function addPhoto() {
+      const input = document.getElementById('photo-input');
+      if (!input.files || !input.files[0]) {
+        alert('Por favor, selecione uma imagem!');
+        return;
+      }
+      const file = input.files[0];
+      if (!file.type.startsWith('image/')) {
+        alert('Por favor, selecione um arquivo de imagem (JPEG, PNG, etc.)!');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert('A imagem é muito grande! Selecione uma imagem com menos de 5MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const base64Image = e.target.result;
+          let photos = JSON.parse(localStorage.getItem('photos')) || [];
+          photos.push({ id: Date.now(), src: base64Image });
+          localStorage.setItem('photos', JSON.stringify(photos));
+          loadPhotos();
+          input.value = '';
+          alert('Foto adicionada com sucesso!');
+        } catch (error) {
+          console.error('Erro ao salvar a foto:', error);
+          alert('Erro ao salvar a foto. Tente novamente.');
+        }
+      };
+      reader.onerror = function() {
+        console.error('Erro ao ler o arquivo:', reader.error);
+        alert('Erro ao carregar a imagem. Tente novamente.');
+      };
+      reader.readAsDataURL(file);
+    }
+    function deletePhoto(id) {
+      if (!confirm('Tem certeza que deseja apagar esta foto?')) return;
+      let photos = JSON.parse(localStorage.getItem('photos')) || [];
+      photos = photos.filter(photo => photo.id !== id);
+      localStorage.setItem('photos', JSON.stringify(photos));
+      loadPhotos();
+    }
+    function loadPhotos() {
+      let photos = JSON.parse(localStorage.getItem('photos')) || [];
+      const gallery = document.getElementById('gallery-list');
+      gallery.innerHTML = '';
+      photos.forEach(photo => {
+        const galleryItem = document.createElement('div');
+        galleryItem.classList.add('gallery-item');
+        const img = document.createElement('img');
+        img.src = photo.src;
+        img.alt = 'Momento especial';
+        img.onclick = () => openModal(photo.src);
+        img.onload = () => {
+          galleryItem.classList.add('loaded');
+        };
+        img.onerror = () => {
+          console.error('Erro ao carregar imagem:', photo.id);
+        };
+        const deleteButton = document.createElement('button');
+        deleteButton.classList.add('delete-photo');
+        deleteButton.innerHTML = '<i class="fas fa-times"></i>';
+        deleteButton.onclick = () => deletePhoto(photo.id);
+        galleryItem.appendChild(img);
+        galleryItem.appendChild(deleteButton);
+        gallery.appendChild(galleryItem);
+      });
+    }
+    function toggleTheme() {
+      document.body.classList.toggle('light-mode');
+      const button = document.getElementById('theme-toggle');
+      button.innerHTML = document.body.classList.contains('light-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+      localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+    }
+    if (localStorage.getItem('theme') === 'light') {
+      toggleTheme();
+    }
+    function generateVisitorLink() {
+      const link = window.location.href + '?visitor=1';
+      alert(`Link para visitante: ${link}`);
+    }
+  </script>
+</body>
+</html>
